@@ -2,16 +2,5 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
   "buildCommand": "npm run build",
-  "outputDirectory": "public",
-  "functions": {
-    "api/index.js": {
-      "includeFiles": "{dist/**,public/**}"
-    }
-  },
-  "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.js" },
-    { "source": "/media/uploads/(.*)", "destination": "/api/index.js" },
-    { "source": "/media/(.*)", "destination": "/$1" },
-    { "source": "/", "destination": "/api/index.js" }
-  ]
+  "outputDirectory": "dist"
 }

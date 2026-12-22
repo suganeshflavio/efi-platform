@@ -54,7 +54,11 @@ fs.mkdirSync(uploadsDir, { recursive: true });
 app.use('/media/uploads', express.static(uploadsDir));
 
 // Bundled static assets (EFI official logo, field posters, program badges & editorial photos)
-app.use('/media', express.static(path.resolve(__dirname, '../public')));
+const bundledPublicDir = fs.existsSync(path.resolve(__dirname, '../public'))
+  ? path.resolve(__dirname, '../public')
+  : path.resolve(process.cwd(), 'public');
+app.use('/media', express.static(bundledPublicDir));
+app.use(express.static(bundledPublicDir));
 
 // Helpful root endpoint
 app.get('/', (_req, res) => {
