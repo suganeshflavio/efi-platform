@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: efi-backend-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "4000"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /app/data/efi.db
+      - key: CHAIN_NETWORK_LABEL
+        value: EFI BlueGreen Ledger (Polygon Amoy Ready)
+      - key: CORS_ORIGINS
+        value: http://localhost:5173,http://localhost:5174,http://localhost:5175
+    disk:
+      name: efi-sqlite-data
+      mountPath: /app/data
+      sizeGB: 1
