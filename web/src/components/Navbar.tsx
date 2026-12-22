@@ -27,31 +27,31 @@ export function Navbar() {
 
       <div className="mx-auto flex h-[78px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* REAL EFI LOGO */}
-        <Link to="/" className="flex items-center gap-3">
+        <Link to="/" className="flex shrink-0 items-center gap-2.5">
           <img
             src="/efi-logo.png"
             alt="Environmentalist Foundation of India logo"
-            className="h-14 w-14 shrink-0 object-contain"
+            className="h-12 w-12 shrink-0 object-contain"
           />
           <div className="leading-tight">
-            <div className="font-display text-lg font-extrabold tracking-tight text-[#47280d] sm:text-xl">
-              Environmentalist Foundation
+            <div className="font-display text-base font-extrabold tracking-tight text-[#47280d] xl:text-lg">
+              E.F.I India
             </div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#5d9c04]">
-              of India · Since 2007
+            <div className="hidden text-[10px] font-bold uppercase tracking-[0.12em] text-[#5d9c04] xl:block">
+              Since 2007
             </div>
           </div>
         </Link>
 
         {/* Clean Human Nav */}
-        <nav className="hidden items-center gap-6 lg:flex">
+        <nav className="hidden items-center gap-4 lg:flex xl:gap-6">
           {navLinks.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.to === '/'}
               className={({ isActive }) =>
-                `relative py-1 text-sm font-bold transition ${
+                `relative whitespace-nowrap py-1 text-[13px] font-bold transition xl:text-sm ${
                   isActive
                     ? 'text-[#5d9c04] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2.5px] after:rounded-full after:bg-[#5d9c04]'
                     : 'text-[#3a3f30] hover:text-[#5d9c04]'
@@ -65,7 +65,7 @@ export function Navbar() {
             href={BLOG_URL}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 text-sm font-bold text-[#0e5a82] hover:underline"
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[13px] font-bold text-[#0e5a82] hover:underline xl:text-sm"
           >
             Blog <ArrowUpRight className="h-3.5 w-3.5" />
           </a>

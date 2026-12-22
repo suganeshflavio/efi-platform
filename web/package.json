@@ -9,6 +9,7 @@
     "preview": "vite preview --port 5173"
   },
   "dependencies": {
+    "@svg-maps/india": "^2.0.0",
     "efi-bluegreen-web3-ecosystem": "file:..",
     "framer-motion": "^11.15.0",
     "lucide-react": "^0.469.0",
