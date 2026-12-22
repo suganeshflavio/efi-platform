@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Raleway", system-ui, sans-serif;
+  --font-hand: "Caveat", cursive;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  --efi-leaf: #5d9c04;
+  --efi-leaf-dark: #487a02;
+  --efi-sprout: #73b442;
+  --efi-sage: #eaf3dc;
+  --efi-meadow: #c7df9f;
+  --efi-forest: #2e5e2a;
+  --efi-bark: #643a15;
+  --efi-bark-dark: #47280d;
+  --efi-sky: #dff0fa;
+  --efi-water: #0e5a82;
+  --efi-sun: #d98f0e;
+  --efi-paper: #fcfaf2;
+  --efi-ink: #2a2e23;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--efi-paper);
+    color: var(--efi-ink);
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+.font-hand {
+  font-family: var(--font-hand);
+}
+
+/* Tactile field-poster card style (warm paper + crisp earth ink border) */
+.poster-card {
+  background: #ffffff;
+  border: 1.5px solid rgba(100, 58, 21, 0.14);
+  box-shadow: 0 10px 28px -18px rgba(71, 40, 13, 0.22);
+}
+
+.poster-card-lift {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+}
+.poster-card-lift:hover {
+  transform: translateY(-4px) rotate(-0.4deg);
+  box-shadow: 6px 10px 0px rgba(93, 156, 4, 0.18);
+}
+
+.stamp-btn {
+  background: #5d9c04;
+  color: #ffffff;
+  box-shadow: 0 4px 0 #3f6d02;
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+.stamp-btn:hover {
+  background: #4e8603;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 #3f6d02;
+}
+.stamp-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #3f6d02;
+}
+
+.stamp-btn-bark {
+  background: #643a15;
+  color: #fcfaf2;
+  box-shadow: 0 4px 0 #3e2209;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+.stamp-btn-bark:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 #3e2209;
+}
+
+.hydro-bg {
+  background-color: #fcfaf2;
+  background-image: radial-gradient(rgba(100, 58, 21, 0.04) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+.glass-card {
+  background: #ffffff;
+  border: 1.5px solid rgba(100, 58, 21, 0.14);
+  box-shadow: 0 10px 28px -18px rgba(71, 40, 13, 0.22);
+}
+
+.glass-card-hover {
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+.glass-card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 5px 8px 0px rgba(93, 156, 4, 0.18);
+}
+.paper-grain {
+  background-color: #fcfaf2;
+  background-image: radial-gradient(rgba(100, 58, 21, 0.045) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* Polaroid tape aesthetic */
+.polaroid {
+  background: #ffffff;
+  padding: 10px 10px 20px;
+  border: 1px solid rgba(100, 58, 21, 0.16);
+  box-shadow: 0 14px 32px -18px rgba(42, 46, 35, 0.35);
+  transition: transform 260ms ease, box-shadow 260ms ease;
+}
+.polaroid:hover {
+  transform: rotate(0deg) scale(1.03);
+  z-index: 10;
+  box-shadow: 0 20px 44px -18px rgba(42, 46, 35, 0.42);
+}
+
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: #f2eee2; }
+::-webkit-scrollbar-thumb { background: #9bc167; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #5d9c04; }

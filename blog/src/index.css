@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif-display: "Instrument Serif", Georgia, serif;
+  --font-prose: "Newsreader", Georgia, serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  --bg: #fcfaf2;
+  --surface: #ffffff;
+  --surface-muted: #f2eee0;
+  --border: rgba(100, 58, 21, 0.14);
+  --text: #2a2e23;
+  --text-muted: #525947;
+  --accent: #5d9c04;
+  --accent-soft: rgba(93, 156, 4, 0.12);
+}
+
+html.dark {
+  --bg: #04090e;
+  --surface: #08131c;
+  --surface-muted: #0d1d2a;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #ecf5f7;
+  --text-muted: #8ea7b2;
+  --accent: #2dd4bf;
+  --accent-soft: rgba(45, 212, 191, 0.12);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.journal-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.editorial-prose {
+  font-family: var(--font-prose);
+  font-size: 1.1875rem;
+  line-height: 1.85;
+  color: var(--text);
+}
+
+.editorial-prose h2 {
+  font-family: var(--font-serif-display);
+  font-size: 2.25rem;
+  line-height: 1.18;
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  font-weight: 400;
+}
+
+.editorial-prose h3 {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+
+.editorial-prose p {
+  margin-bottom: 1.35rem;
+}
+
+.editorial-prose blockquote {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 1.1rem 1.4rem;
+  margin: 1.75rem 0;
+  border-radius: 0 12px 12px 0;
+  font-style: italic;
+  font-size: 1.25rem;
+}
+
+.editorial-prose ul, .editorial-prose ol {
+  margin: 1.25rem 0 1.5rem 1.5rem;
+}
+.editorial-prose ul { list-style: disc; }
+.editorial-prose ol { list-style: decimal; }
+.editorial-prose li { margin-bottom: 0.5rem; }
+.editorial-prose strong { color: var(--text); font-weight: 600; }
