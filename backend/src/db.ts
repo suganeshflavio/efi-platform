@@ -4,7 +4,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const defaultDbPath = path.resolve(__dirname, '../data/efi.db');
+const isVercel = Boolean(process.env.VERCEL);
+const defaultDbPath = isVercel
+  ? '/tmp/efi.db'
+  : path.resolve(__dirname, '../data/efi.db');
 const dbPath = process.env.DATABASE_PATH
   ? path.resolve(process.cwd(), process.env.DATABASE_PATH)
   : defaultDbPath;

@@ -9,7 +9,9 @@ import { requireAuth, requireRole, type AuthRequest } from '../auth.js';
 import { appendLedgerBlock, verifyLedgerIntegrity } from '../ledger.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const uploadsDir = path.resolve(__dirname, '../../public/uploads');
+const uploadsDir = process.env.VERCEL
+  ? '/tmp/efi-uploads'
+  : path.resolve(__dirname, '../../public/uploads');
 fs.mkdirSync(uploadsDir, { recursive: true });
 
 export const adminRouter = Router();

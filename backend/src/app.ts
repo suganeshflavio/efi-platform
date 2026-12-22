@@ -1,0 +1,79 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { initSchema } from './db.js';
+import { seedDatabase } from './seed.js';
+import { publicRouter } from './routes/public.js';
+import { authRouter } from './routes/auth.js';
+import { adminRouter } from './routes/admin.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const isVercel = Boolean(process.env.VERCEL);
+const app = express();
+
+// Initialize SQLite schema & seed sample data automatically if empty
+initSchema();
+const seedResult = seedDatabase(false);
+if (seedResult.seeded) {
+  console.log('🌱', seedResult.message);
+}
+
+const allowedOrigins = (
+  process.env.CORS_ORIGINS || 'http://localhost:5173,http://localhost:5174,http://localhost:5175'
+)
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        /^http:\/\/localhost:\d+$/.test(origin) ||
+        /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)
+      ) {
+        callback(null, true);
+      } else {
+        callback(null, false);
+      }
+    },
+    credentials: true,
+  })
+);
+
+app.use(express.json({ limit: '8mb' }));
+
+// Runtime uploads (/tmp on Vercel serverless, public/uploads locally)
+const uploadsDir = isVercel ? '/tmp/efi-uploads' : path.resolve(__dirname, '../public/uploads');
+fs.mkdirSync(uploadsDir, { recursive: true });
+app.use('/media/uploads', express.static(uploadsDir));
+
+// Bundled static assets (EFI official logo, field posters, program badges & editorial photos)
+app.use('/media', express.static(path.resolve(__dirname, '../public')));
+
+// Helpful root endpoint
+app.get('/', (_req, res) => {
+  res.json({
+    service: 'EFI Pan-India Backend API',
+    status: 'ok',
+    health: '/api/health',
+    runtime: isVercel ? 'vercel-serverless (ephemeral /tmp SQLite)' : 'node-server (persistent SQLite)',
+  });
+});
+
+// API Routes
+app.use('/api/auth', authRouter);
+app.use('/api/admin', adminRouter);
+app.use('/api', publicRouter);
+
+app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error('[API ERROR]', err);
+  res.status(500).json({ error: 'Internal server error' });
+});
+
+export default app;
