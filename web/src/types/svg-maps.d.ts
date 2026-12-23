@@ -12,3 +12,4 @@ declare module '@svg-maps/india' {
   const indiaMap: SvgMapData;
   export default indiaMap;
 }
+
