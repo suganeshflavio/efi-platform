@@ -1,0 +1,357 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             Int      @id @default(autoincrement())
+  name           String
+  email          String   @unique
+  password_hash  String
+  role           String   @default("VOLUNTEER")
+  chapter        String   @default("Chennai HQ")
+  wallet_address String?
+  bio            String?
+  created_at     String
+
+  @@map("users")
+}
+
+model StateRegion {
+  id          Int    @id @default(autoincrement())
+  name        String @unique
+  code        String
+  zone        String
+  lat         Float
+  lng         Float
+  summary     String @default("")
+  chapter_tag String @default("")
+  active      Int    @default(1)
+
+  @@map("state_regions")
+}
+
+model DistrictStat {
+  id                    Int    @id @default(autoincrement())
+  state_name            String
+  district_name         String
+  water_bodies_restored Int    @default(0)
+  urban_forests_created Int    @default(0)
+  ongoing_projects      Int    @default(0)
+  trees_planted         Int    @default(0)
+  notes                 String @default("")
+  updated_at            String
+
+  @@unique([state_name, district_name])
+  @@map("district_stats")
+}
+
+model Project {
+  id                 Int      @id @default(autoincrement())
+  slug               String   @unique
+  title              String
+  category           String
+  state              String
+  district           String   @default("")
+  city               String
+  chapter            String
+  status             String   @default("Ongoing")
+  partner            String
+  area_acres         Float    @default(0)
+  silt_removed_tons  Float    @default(0)
+  capacity_liters    Float    @default(0)
+  trees_planted      Int      @default(0)
+  biodiversity_index Float    @default(0)
+  latitude           Float    @default(13.0827)
+  longitude          Float    @default(80.2707)
+  year_started       Int
+  year_completed     Int?
+  image_url          String
+  summary            String
+  scientific_method  String
+  ledger_hash        String?
+  featured           Int      @default(0)
+  created_at         String
+  updated_at         String
+
+  events             Event[]
+  donations          Donation[]
+  soulboundBadges    SoulboundBadge[]
+  blogPosts          BlogPost[]
+  beforeAfterSlides  BeforeAfterSlide[]
+  youtubeStories     YoutubeStory[]
+
+  @@map("projects")
+}
+
+model Program {
+  id            Int    @id @default(autoincrement())
+  slug          String @unique
+  name          String
+  tagline       String
+  category      String
+  description   String
+  schedule      String
+  impact_metric String
+  icon          String
+  image_url     String
+  active        Int    @default(1)
+
+  events        Event[]
+
+  @@map("programs")
+}
+
+model Event {
+  id               Int      @id @default(autoincrement())
+  slug             String   @unique
+  title            String
+  program_id       Int?
+  project_id       Int?
+  city             String
+  state            String
+  venue            String
+  date_iso         String
+  start_time       String
+  end_time         String
+  capacity         Int      @default(100)
+  registered_count Int      @default(0)
+  badge_tier       String   @default("Riparian Scout")
+  status           String   @default("Upcoming")
+  description      String
+  image_url        String
+  lead_name        String
+  created_at       String
+
+  program          Program? @relation(fields: [program_id], references: [id], onDelete: SetNull)
+  project          Project? @relation(fields: [project_id], references: [id], onDelete: SetNull)
+  registrations    VolunteerRegistration[]
+
+  @@map("events")
+}
+
+model VolunteerRegistration {
+  id             Int     @id @default(autoincrement())
+  event_id       Int?
+  full_name      String
+  email          String
+  phone          String?
+  city           String
+  role_type      String  @default("Citizen")
+  wallet_address String?
+  notes          String?
+  status         String  @default("Confirmed")
+  proof_hash     String?
+  created_at     String
+
+  event          Event?  @relation(fields: [event_id], references: [id], onDelete: SetNull)
+
+  @@map("volunteer_registrations")
+}
+
+model Donation {
+  id             Int      @id @default(autoincrement())
+  donor_name     String
+  email          String
+  amount_inr     Float
+  payment_method String
+  project_id     Int?
+  wallet_address String?
+  tx_ref         String
+  status         String   @default("Verified")
+  ledger_hash    String?
+  tax_80g_ref    String?
+  message        String?
+  created_at     String
+
+  project        Project? @relation(fields: [project_id], references: [id], onDelete: SetNull)
+
+  @@map("donations")
+}
+
+model ImpactLedger {
+  id            Int    @id @default(autoincrement())
+  block_index   Int    @unique
+  timestamp     String
+  event_type    String
+  entity_ref    String
+  title         String
+  payload_json  String
+  prev_hash     String
+  hash          String
+  network_label String
+
+  @@map("impact_ledger")
+}
+
+model SoulboundBadge {
+  id             Int      @id @default(autoincrement())
+  token_id       String   @unique
+  holder_name    String
+  holder_email   String
+  wallet_address String
+  badge_name     String
+  tier           String
+  project_id     Int?
+  hours_verified Int      @default(4)
+  issued_at      String
+  tx_hash        String
+  status         String   @default("Minted")
+
+  project        Project? @relation(fields: [project_id], references: [id], onDelete: SetNull)
+
+  @@map("soulbound_badges")
+}
+
+model BlogPost {
+  id            Int           @id @default(autoincrement())
+  slug          String        @unique
+  title         String
+  subtitle      String
+  category      String
+  region_tag    String
+  project_id    Int?
+  tags_json     String        @default("[]")
+  author_name   String
+  author_role   String
+  cover_image   String
+  read_time_min Int           @default(5)
+  excerpt       String
+  content_md    String
+  status        String        @default("Published")
+  featured      Int           @default(0)
+  views         Int           @default(0)
+  claps         Int           @default(0)
+  proof_hash    String?
+  published_at  String?
+  created_at    String
+  updated_at    String
+
+  project       Project?      @relation(fields: [project_id], references: [id], onDelete: SetNull)
+  comments      BlogComment[]
+
+  @@map("blog_posts")
+}
+
+model BlogComment {
+  id             Int      @id @default(autoincrement())
+  post_id        Int
+  author_name    String
+  author_email   String?
+  wallet_address String?
+  body           String
+  status         String   @default("Approved")
+  created_at     String
+
+  post           BlogPost @relation(fields: [post_id], references: [id], onDelete: Cascade)
+
+  @@map("blog_comments")
+}
+
+model BeforeAfterSlide {
+  id               Int      @id @default(autoincrement())
+  title            String
+  project_id       Int?
+  location         String
+  state            String
+  district         String
+  before_image_url String
+  after_image_url  String
+  before_label     String   @default("Before Restoration")
+  after_label      String   @default("After Restoration")
+  before_metric    String   @default("")
+  after_metric     String   @default("")
+  caption          String   @default("")
+  sort_order       Int      @default(0)
+  active           Int      @default(1)
+  created_at       String
+
+  project          Project? @relation(fields: [project_id], references: [id], onDelete: SetNull)
+
+  @@map("before_after_slides")
+}
+
+model YoutubeStory {
+  id             Int      @id @default(autoincrement())
+  title          String
+  youtube_url    String
+  youtube_id     String?
+  state          String
+  district       String   @default("")
+  project_id     Int?
+  category       String   @default("Lake Story")
+  thumbnail_url  String   @default("")
+  duration_label String   @default("Film")
+  description    String   @default("")
+  featured       Int      @default(0)
+  sort_order     Int      @default(0)
+  created_at     String
+
+  project        Project? @relation(fields: [project_id], references: [id], onDelete: SetNull)
+
+  @@map("youtube_stories")
+}
+
+model EcoPledge {
+  id           Int    @id @default(autoincrement())
+  slug         String @unique
+  title        String
+  short_action String
+  category     String
+  icon_emoji   String
+  color_hex    String
+  commit_count Int    @default(0)
+
+  @@map("eco_pledges")
+}
+
+model WaterbodyReport {
+  id              Int     @id @default(autoincrement())
+  waterbody_name  String
+  state           String
+  district        String
+  reporter_name   String
+  reporter_email  String
+  condition_notes String
+  photo_url       String?
+  status          String  @default("New")
+  created_at      String
+
+  @@map("waterbody_reports")
+}
+
+model Subscriber {
+  id             Int     @id @default(autoincrement())
+  email          String  @unique
+  source         String  @default("web")
+  wallet_address String?
+  created_at     String
+
+  @@map("subscribers")
+}
+
+model ContactMessage {
+  id           Int     @id @default(autoincrement())
+  name         String
+  email        String
+  subject      String
+  city         String?
+  inquiry_type String  @default("General")
+  message      String
+  status       String  @default("Open")
+  created_at   String
+
+  @@map("contact_messages")
+}
+
+model SiteSetting {
+  key        String @id
+  value      String
+  updated_at String
+
+  @@map("site_settings")
+}

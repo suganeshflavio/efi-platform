@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { db } from './db.js';
+import { prisma } from './prisma.js';
 
 export type LedgerEventType =
   | 'GENESIS'
@@ -14,7 +14,7 @@ export interface LedgerBlock {
   id: number;
   block_index: number;
   timestamp: string;
-  event_type: LedgerEventType;
+  event_type: string;
   entity_ref: string;
   title: string;
   payload_json: string;
@@ -49,16 +49,17 @@ export function computeBlockHash(params: {
   return '0x' + crypto.createHash('sha256').update(preimage).digest('hex');
 }
 
-export function appendLedgerBlock(params: {
+export async function appendLedgerBlock(params: {
   eventType: LedgerEventType;
   entityRef: string;
   title: string;
   payload: Record<string, unknown>;
   timestamp?: string;
-}): LedgerBlock {
-  const last = db
-    .prepare('SELECT block_index, hash FROM impact_ledger ORDER BY block_index DESC LIMIT 1')
-    .get() as { block_index: number; hash: string } | undefined;
+}): Promise<LedgerBlock> {
+  const last = await prisma.impactLedger.findFirst({
+    orderBy: { block_index: 'desc' },
+    select: { block_index: true, hash: true },
+  });
 
   const blockIndex = last ? last.block_index + 1 : 0;
   const prevHash = last ? last.hash : '0x' + GENESIS_PREV;
@@ -75,30 +76,22 @@ export function appendLedgerBlock(params: {
     prevHash,
   });
 
-  const info = db
-    .prepare(
-      `INSERT INTO impact_ledger
-        (block_index, timestamp, event_type, entity_ref, title, payload_json, prev_hash, hash, network_label)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-    )
-    .run(
-      blockIndex,
+  return prisma.impactLedger.create({
+    data: {
+      block_index: blockIndex,
       timestamp,
-      params.eventType,
-      params.entityRef,
-      params.title,
-      payloadJson,
-      prevHash,
+      event_type: params.eventType,
+      entity_ref: params.entityRef,
+      title: params.title,
+      payload_json: payloadJson,
+      prev_hash: prevHash,
       hash,
-      NETWORK_LABEL
-    );
-
-  return db
-    .prepare('SELECT * FROM impact_ledger WHERE id = ?')
-    .get(Number(info.lastInsertRowid)) as unknown as LedgerBlock;
+      network_label: NETWORK_LABEL,
+    },
+  });
 }
 
-export function verifyLedgerIntegrity(): {
+export async function verifyLedgerIntegrity(): Promise<{
   valid: boolean;
   totalBlocks: number;
   verifiedAt: string;
@@ -106,10 +99,10 @@ export function verifyLedgerIntegrity(): {
   tipHash: string | null;
   brokenAtBlock: number | null;
   reason: string | null;
-} {
-  const blocks = db
-    .prepare('SELECT * FROM impact_ledger ORDER BY block_index ASC')
-    .all() as unknown as LedgerBlock[];
+}> {
+  const blocks = await prisma.impactLedger.findMany({
+    orderBy: { block_index: 'asc' },
+  });
 
   const verifiedAt = new Date().toISOString();
   if (blocks.length === 0) {
