@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hasDatabaseUrl } from './prisma.js';
-import { seedDatabase } from './seed.js';
+import { ensureDatabaseReady } from './bootstrap.js';
 import { publicRouter } from './routes/public.js';
 import { authRouter } from './routes/auth.js';
 import { adminRouter } from './routes/admin.js';
@@ -14,18 +14,23 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const isVercel = Boolean(process.env.VERCEL);
 const app = express();
 
-// Lazy safe auto-seed once per cold start when DATABASE_URL is connected
-let seedAttempted = false;
-async function ensureSeededOnce(): Promise<void> {
-  if (seedAttempted || !hasDatabaseUrl) return;
-  seedAttempted = true;
-  try {
-    const res = await seedDatabase(false);
-    if (res.seeded) console.log('🌱', res.message);
-  } catch (err) {
-    console.warn('[SEED SKIP]', err instanceof Error ? err.message : err);
+// Trigger safe one-time schema bootstrap + seed before serving any API route
+app.use('/api', async (_req, res, next) => {
+  if (!hasDatabaseUrl) {
+    next();
+    return;
   }
-}
+  try {
+    await ensureDatabaseReady();
+    next();
+  } catch (err) {
+    console.error('[DB BOOTSTRAP ERROR]', err);
+    res.status(503).json({
+      error: 'Database initialization failed',
+      details: err instanceof Error ? err.message : String(err),
+    });
+  }
+});
 
 const allowedOrigins = (
   process.env.CORS_ORIGINS || 'http://localhost:5173,http://localhost:5174,http://localhost:5175'
@@ -54,10 +59,7 @@ app.use(
 
 app.use(express.json({ limit: '8mb' }));
 
-// Trigger lazy auto-seed on API traffic
-app.use('/api', (_req, _res, next) => {
-  ensureSeededOnce().finally(next);
-});
+
 
 // Runtime uploads (/tmp on Vercel serverless, public/uploads locally)
 const uploadsDir = isVercel ? '/tmp/efi-uploads' : path.resolve(__dirname, '../public/uploads');
