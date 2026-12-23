@@ -1,7 +1,7 @@
 const API_BASE = ((import.meta.env.VITE_API_URL as string | undefined) || '').replace(/\/+$/, '');
 
-export const BLOG_URL = (import.meta.env.VITE_BLOG_URL as string | undefined) || 'http://localhost:5174';
-export const ADMIN_URL = (import.meta.env.VITE_ADMIN_URL as string | undefined) || 'http://localhost:5175';
+export const BLOG_URL = ((import.meta.env.VITE_BLOG_URL as string | undefined) || 'https://efi-blog.vercel.app').replace(/\/+$/, '');
+export const ADMIN_URL = ((import.meta.env.VITE_ADMIN_URL as string | undefined) || 'https://efi-admin.vercel.app').replace(/\/+$/, '');
 
 export function mediaUrl(path: string): string {
   if (!path) return '';

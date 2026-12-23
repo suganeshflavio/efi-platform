@@ -56,15 +56,15 @@ export function LoginPage() {
             <div>
               <label className="text-xs font-semibold text-[#39555b]">Email</label>
               <div className="relative mt-1">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="input-dark pl-10" />
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="input-dark pl-11" />
               </div>
             </div>
             <div>
               <label className="text-xs font-semibold text-[#39555b]">Password</label>
               <div className="relative mt-1">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="input-dark pl-10" />
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="input-dark pl-11" />
               </div>
             </div>
             {error && <p className="text-xs text-rose-600">{error}</p>}

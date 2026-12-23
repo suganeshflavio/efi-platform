@@ -339,9 +339,9 @@ export async function seedDatabase(force = false): Promise<{ seeded: boolean; me
     ['contact_phone', '+91 99402 03871 / +91 73580 61118'],
     ['hq_address', '21/11, Arundale Beach Road, Valmiki Nagar, Kalakshetra Colony, Besant Nagar, Chennai – 600090'],
     ['youtube_channel_url', 'https://www.youtube.com/@EFI'],
-    ['web_url', 'http://localhost:5173'],
-    ['blog_url', 'http://localhost:5174'],
-    ['admin_url', 'http://localhost:5175'],
+    ['web_url', 'https://efi-web.vercel.app'],
+    ['blog_url', 'https://efi-blog.vercel.app'],
+    ['admin_url', 'https://efi-admin.vercel.app'],
   ];
   await prisma.siteSetting.createMany({
     data: settingsEntries.map(([key, value]) => ({ key, value, updated_at: now })),
